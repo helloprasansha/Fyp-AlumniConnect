@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState } from "react";
+import { startTransition, useActionState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -15,7 +15,14 @@ export default function RegisterCollegePage() {
     <main className="mx-auto max-w-md p-6">
       <h1 className="mb-6 text-2xl font-bold">Register your college</h1>
 
-      <form action={formAction} className="space-y-4">
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          const data = new FormData(e.currentTarget);
+          startTransition(() => formAction(data));
+        }}
+        className="space-y-4"
+      >
         <div className="space-y-2">
           <Label htmlFor="name">College name</Label>
           <Input id="name" name="name" required />
