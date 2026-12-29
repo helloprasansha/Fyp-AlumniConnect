@@ -1,19 +1,12 @@
-import { Button } from "@/components/ui/button";
-import { decideCollege } from "./actions";
-
 import { Suspense } from "react";
 import { connection } from "next/server";
-import { eq } from "drizzle-orm";
-import { db } from "@/db";
-import { colleges } from "@/db/schema";
+import { Button } from "@/components/ui/button";
+import { decideCollege } from "@/server/decide-college";
+import { getPendingColleges } from "@/server/get-pending-colleges";
 
 async function PendingColleges() {
   await connection();
-
-  const list = await db
-    .select()
-    .from(colleges)
-    .where(eq(colleges.status, "pending"));
+  const list = await getPendingColleges();
 
   if (list.length === 0) {
     return <p>No colleges are waiting.</p>;
@@ -27,15 +20,16 @@ async function PendingColleges() {
           <p>{college.emailDomain}</p>
           <p>{college.address}</p>
           <p>{college.contactEmail}</p>
+
           <form action={decideCollege} className="mt-3 flex gap-2">
-  <input type="hidden" name="id" value={college.id} />
-  <Button type="submit" name="status" value="approved">
-    Approve
-  </Button>
-  <Button type="submit" name="status" value="rejected" variant="outline">
-    Reject
-  </Button>
-</form>
+            <input type="hidden" name="id" value={college.id} />
+            <Button type="submit" name="status" value="approved">
+              Approve
+            </Button>
+            <Button type="submit" name="status" value="rejected" variant="outline">
+              Reject
+            </Button>
+          </form>
         </li>
       ))}
     </ul>
