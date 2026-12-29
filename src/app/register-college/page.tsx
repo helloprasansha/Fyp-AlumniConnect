@@ -4,7 +4,7 @@ import { startTransition, useActionState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { registerCollege } from "@/server/register-college";
+import { registerCollege } from "@/server/college/register-college";
 export default function RegisterCollegePage() {
   const [state, formAction, pending] = useActionState(registerCollege, {
     message: "",

@@ -1,8 +1,8 @@
 import { Suspense } from "react";
 import { connection } from "next/server";
 import { Button } from "@/components/ui/button";
-import { decideCollege } from "@/server/decide-college";
-import { getPendingColleges } from "@/server/get-pending-colleges";
+import { decideCollege } from "@/server/college/decide-college";
+import { getPendingColleges } from "@/server/college/get-pending-colleges";
 
 async function PendingColleges() {
   await connection();
