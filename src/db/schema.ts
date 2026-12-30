@@ -6,6 +6,7 @@ import {
   timestamp,
   boolean,
   text,
+  integer,
 } from "drizzle-orm/pg-core";
 
 export const colleges = pgTable("colleges", {
@@ -48,4 +49,10 @@ export const emailVerificationTokens = pgTable("email_verification_tokens", {
   tokenHash: varchar("token_hash", { length: 255 }).notNull().unique(),
   expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+export const rateLimitAttempts = pgTable("rate_limit_attempts", {
+  key: varchar("key", { length: 64 }).primaryKey(),
+  count: integer("count").notNull().default(0),
+  windowStart: timestamp("window_start", { withTimezone: true }).notNull().defaultNow(),
 });

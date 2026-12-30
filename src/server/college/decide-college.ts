@@ -6,6 +6,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { db } from "@/db";
 import { colleges } from "@/db/schema";
+import { requirePlatformAdmin } from "@/server/admin/require-platform-admin";
 
 const decisionSchema = z.object({
   id: z.uuid(),
@@ -13,6 +14,8 @@ const decisionSchema = z.object({
 });
 
 export async function decideCollege(formData: FormData) {
+  await requirePlatformAdmin();
+
   const result = decisionSchema.safeParse(Object.fromEntries(formData));
 
   if (!result.success) {
@@ -21,10 +24,15 @@ export async function decideCollege(formData: FormData) {
 
   const { id, status } = result.data;
 
-  await db
-    .update(colleges)
-    .set({ status })
-    .where(and(eq(colleges.id, id), eq(colleges.status, "pending")));
+  try {
+    await db
+      .update(colleges)
+      .set({ status })
+      .where(and(eq(colleges.id, id), eq(colleges.status, "pending")));
 
-  revalidatePath("/admin/colleges");
+    revalidatePath("/admin/colleges");
+  } catch (error) {
+    console.error("College decision error:", error);
+    throw new Error("Could not save the college decision. Please try again.");
+  }
 }
